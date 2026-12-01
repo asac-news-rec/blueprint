@@ -581,7 +581,7 @@ table.wbs tr:target td { background: var(--decide-soft); }
   <!-- /drawio -->
   <div class="flags">
     <div class="flag"><span class="tag decide">결정 필요</span><p>요청 시 점수화(<span class="task">#20</span>)는 추천안이다. 추론 서버 코드(<span class="task">#14</span>)는 윤모가 맡기로 했고, 배포·호출 분담은 장주현·태원 님 확인이 필요하다. 요청 시 점수화 자체는 10/31 멘토링에서 확정됐다.</p></div>
-    <div class="flag"><span class="tag decide">결정 필요</span><p>뉴스 WAS ↔ 추론 서버 요청·응답 형식. 추론 서버 쪽 명세는 Swagger <a href="https://github.com/asac-news-rec/data-ml-pipeline/blob/main/serving/openapi.json">data-ml-pipeline serving/openapi.json</a>(<code>POST /v1/recommend</code>)이다. 윤모 쪽 제안이고 태원 님이 확인한 적이 없어 합의된 내용이 아니다(<a href="overview.html#c2">규약 ②</a>). 백엔드 연동 방식은 태원 님과 정한다.</p></div>
+    <div class="flag"><span class="tag decide">결정 필요</span><p>뉴스 WAS ↔ 추론 서버 요청·응답 형식. 추론 서버 쪽 명세는 Swagger <a href="https://github.com/asac-news-rec/data-ml-pipeline/blob/main/serving/openapi.json">data-ml-pipeline serving/openapi.json</a>(<code>POST /v1/recommend</code>)이다(<a href="overview.html#c2">규약 ②</a>). 백엔드 연동 방식은 태원 님과 정한다.</p></div>
     <div class="flag"><span class="tag risk">주의할 것</span><p>champion을 새 버전으로 옮긴 뒤에는 서버를 하나씩 새로 띄워(롤링 교체) 불러오게 한다. 한꺼번에 재시작하면 그동안 피드가 인기순으로만 나간다.</p></div>
     <div class="flag"><span class="tag pick">정함</span><p>지연 목표. 추론 서버 응답은 P99 200ms 안이다 (11/19 멘토링). P99는 요청 100건 중 가장 느린 1건을 뺀 나머지가 모두 그 시간 안에 든다는 뜻이다.</p></div>
     <div class="flag"><span class="tag unsure">문제·불확실</span><p>후보 200개와 Valkey 조회를 합친 응답이 P99 200ms 안에 드는지 아직 재지 않았다. 클러스터에서 Locust로 서버가 버티지 못할 때까지 부하를 주고, 느린 곳은 Pyinstrument나 py-spy로 찾는다 (11/19 멘토링).</p></div>
