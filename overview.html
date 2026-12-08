@@ -465,7 +465,7 @@ html, body { height: 100%; }
       <tr><td><code>reader_id</code>, <code>article_id</code></td><td>string</td><td>누구에게 어떤 기사를</td></tr>
       <tr><td><code>position</code></td><td>int</td><td>전체 목록에서의 순서</td></tr>
       <tr><td><code>served_at</code></td><td>string</td><td>보낸 시각</td></tr>
-      <tr><td><code>score</code>, <code>model_version</code>, <code>features_as_of</code></td><td>float, string, string</td><td>②의 응답 값. 대체 응답이면 <code>score=null</code>, <code>model_version="fallback"</code> (제안)</td></tr>
+      <tr><td><code>score</code>, <code>model_version</code>, <code>features_as_of</code></td><td>float, string, string</td><td>②의 응답 값. 대체 응답이면 <code>score=null</code>, <code>model_version="fallback"</code> (제안). 백엔드 <code>FeedItem</code>이 두 값을 프런트로 내려 보낸다(backend <a href="https://github.com/asac-news-rec/backend/pull/30">#30</a>, 12/7 머지)</td></tr>
     </tbody>
   </table></div>
 </div>
