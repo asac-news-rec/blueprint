@@ -539,16 +539,16 @@ table.wbs tr:target td { background: var(--decide-soft); }
       <tr><td>baseline 비교</td><td>인기순, 최신순, 카테고리 선호 규칙과 비교</td><td>테스트 구간 CTR·AUC가 baseline보다 높음, 이후 nDCG@K 추가</td></tr>
       <tr><td>정답 대조</td><td>페르소나별로 추천된 카테고리 비율을 페르소나 카드와 비교</td><td>예: 직장인 그룹 추천에서 경제 비율이 가장 높음</td></tr>
       <tr><td>설명</td><td>피처 중요도와 SHAP으로 모델이 무엇을 보고 고르는지 확인</td><td>상위 피처가 설계 의도(관심·유사도·신선도)와 맞음</td></tr>
-      <tr><td>피드백 실험</td><td><code>reader_id</code> 해시로 독자를 두 그룹으로 나눠 champion과 challenger를 따로 보여 줌 (baseline arm은 나중에 YAML에 추가)</td><td>모델별 하루 CTR 표로 두 모델 비교</td></tr>
+      <tr><td>피드백 실험</td><td><code>reader_id</code> 해시로 독자를 두 그룹으로 나눠 LightGBM(<code>pctr@champion</code>)과 XGBoost(<code>pctr_xgb@champion</code>)를 따로 보여 줌 (baseline arm은 나중에 YAML에 추가)</td><td>모델별 하루 CTR 표로 두 모델 비교</td></tr>
     </tbody>
   </table></div>
   <p>결과는 BigQuery 위 대시보드에서 <code>model_version</code>별, 페르소나별, 위치별 CTR로 본다. 실험 기록은 MLflow로 남긴다 (10/31 멘토링 결정). MLflow 서버는 파라미터·지표·모델 버전을 기록하고, 모델 파일 자체는 GCS에 두고 위치만 참조한다. 대시보드는 데이터 마트 테이블을 정의해 온라인 지표(CTR, 체류 시간)를 본다.</p>
   <div class="flags">
     <div class="flag"><span class="tag unsure">문제·불확실</span><p>오프라인 지표가 올라도 온라인 CTR이 함께 오르지 않을 수 있다. 두 숫자를 같이 보여 줘야 한다.</p></div>
     <div class="flag"><span class="tag unsure">문제·불확실</span><p>기록된 로그로 하는 평가는 이전 모델이 보여 준 기사만 평가할 수 있다. 새 모델이 다른 기사를 고르면 정답이 없어 정확한 비교가 어렵다.</p></div>
-    <div class="flag"><span class="tag pick">정함</span><p>A/B 그룹 나누기 (12/8 윤모 결정). 추론 서버가 <code>reader_id</code> 해시로 독자를 버킷에 고정한다(12/3 멘토링). 모델별 비율은 환경 변수가 아니라 추론 서버 코드 안 YAML 파일에 적는다. 부하 시험이든 운영이든 같은 비율로 나뉘게 하기 위해서다. 비율만 바꿔도 재배포해야 하는 것은 감수한다(12/5 멘토링). YAML의 모델 칸은 MLflow alias(<code>champion</code>, <code>challenger</code>)로 적어 매일 자동 교체와 함께 쓴다. 아직 구현 전이다.</p></div>
-    <div class="flag"><span class="tag pick">정함</span><p><code>challenger</code> 규칙 (12/8). 매일 학습의 champion 비교에서 <b>진 쪽</b>에 <code>challenger</code>를 붙인다. 새 모델이 지면 새 모델, 이기면 직전 champion이다. 그래서 두 arm은 항상 서로 다른 모델이고, 둘 다 AUC 하한(0.55)을 넘은 모델이다. 비율은 champion 50 / challenger 50이다. <code>challenger</code>가 없으면(첫 champion뿐일 때) 추론 서버는 멈추지 않고 그 arm도 champion으로 점수를 낸다. 응답 <code>model_version</code>에는 실제로 점수를 낸 모델이 실리므로 집계는 틀리지 않는다. baseline(인기순) arm은 이번에 넣지 않는다. YAML에 arm을 하나 더 적으면 붙일 수 있다.</p></div>
-    <div class="flag"><span class="tag decide">결정 필요</span><p>A/B 실험 기간과 판단 기준(모델별 하루 CTR 차이를 며칠 모아 볼지).</p></div>
+    <div class="flag"><span class="tag pick">정함</span><p>A/B 그룹 나누기 (12/8 윤모 결정). 추론 서버가 <code>reader_id</code> 해시로 독자를 버킷에 고정한다(12/3 멘토링). 모델별 비율은 환경 변수가 아니라 추론 서버 코드 안 YAML 파일에 적는다. 부하 시험이든 운영이든 같은 비율로 나뉘게 하기 위해서다. 비율만 바꿔도 재배포해야 하는 것은 감수한다(12/5 멘토링). YAML의 arm마다 MLflow 등록 이름과 alias(<code>pctr@champion</code>, <code>pctr_xgb@champion</code>)를 적어 매일 자동 교체와 함께 쓴다. 아직 main에 없다(DML #85·#100 머지 전).</p></div>
+    <div class="flag"><span class="tag pick">정함</span><p>A/B arm 모델 (12/8 멘토링, DML #100 승인·머지 전). 같은 LightGBM의 학습 날짜 차이(champion 대 challenger)는 A/B로 보기 어렵다는 12/8 멘토 조언에 따라, 같은 training set·피처로 학습한 LightGBM과 XGBoost를 비교한다. control = <code>pctr@champion</code>(LightGBM) 50 / treatment = <code>pctr_xgb@champion</code>(XGBoost) 50이다(DML <code>serving/ab.yaml</code>, experiment <code>pctr-ab-002</code>). 두 모델 모두 매일 재학습하고 champion을 자동 교체한다. treatment 모델이 없거나 피처 열이 다르면 control 모델로 점수를 내고 실험을 끈다(<code>ab_arm</code> null). <code>challenger</code> alias는 쓰지 않는다. baseline(인기순) arm은 이번에 넣지 않는다.</p></div>
+    <div class="flag"><span class="tag decide">결정 필요</span><p>A/B 판단 기준(모델별 하루 CTR 차이를 무엇으로 결정할지). 기간은 12/8 멘토 조언이 최소 영업일 4일, 길게는 1~2주이고, 실험끼리 트래픽이 독립이어야 한다.</p></div>
     <div class="flag"><span class="tag decide">결정 필요</span><p>대시보드에 쓸 데이터 마트 테이블. 오프라인 지표(AUC)와 온라인 지표(CTR, 체류 시간)를 <code>model_version</code>별로 한 화면에 두는 테이블 구성을 정한다.</p></div>
   </div>
 </section>
