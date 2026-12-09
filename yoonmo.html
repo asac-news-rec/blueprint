@@ -200,7 +200,7 @@ table.wbs tr:target td { background: var(--decide-soft); }
   <h2><span class="step">규약</span>인터페이스 규약에서 정할 것 <span class="task">#14</span> <span class="task">#12</span> <span class="task">#15</span></h2>
   <p>필드 표는 <a href="overview.html#contracts">팀 공통 페이지</a>로 옮겼다. 이 파트가 정하는 곳은 ② 뉴스 백엔드 ↔ 추론 서버, ⑤ BigQuery 테이블, ⑥ Valkey 키 구조다. 아래는 아직 정하지 못한 것이다.</p>
   <div class="flags">
-    <div class="flag"><span class="tag pick">정함</span><p>후보 선정. MVP 후보는 추론 서버가 고른다(최근 7일 최신순, #57). 인기·좋아요를 섞는 것과 멘토님이 말한 리트리벌(독자 벡터로 비슷한 기사 상위 20개)은 MVP 이후에 같은 <code>CandidatePool</code> 자리에서 넓힌다.</p></div>
+    <div class="flag"><span class="tag pick">정함</span><p>후보 선정. 지금 후보는 추론 서버가 고른다(최근 7일 최신순, #57). 독자 맞춤 후보(인기·급상승, 선호 분류, 최근 읽은 기사와 임베딩이 가까운 기사(pgvector), 노출이 적은 새 기사)는 태원 님이 12/13 도전 범위로 맡았다(12/4 #피드백-요청 ⑦, 12/5 멘토링). 후보를 뉴스 백엔드가 골라 넘길지 추론 서버가 계속 고를지는 12/14에 API로 정한다(12/8 멘토링). 멘토님은 후보 고르기는 stateless라 어느 쪽에 둬도 되고, cursor만 state라고 했다(12/5).</p></div>
     <div class="flag"><span class="tag pick">정함</span><p>클릭 라벨 관측 기간. 상한을 두지 않는다. 그 impression에 <code>article_open</code>이 있으면 1이다. 노출 뒤 0.1초 안 클릭은 fraud click으로 뺀다(11/12·11/15 멘토링).</p></div>
     <div class="flag"><span class="tag decide">결정 필요</span><p>구독 피처(<code>ra_subscribed</code>). 팀 자료 ①에는 좋아요 API만 있고 언론사 구독은 없다. 구독 기능이 빠지면 이 피처도 빼고 17개로 간다. 체류 10초 상한도 팀 자료에서 없어졌으므로, <code>read_ms</code>를 피처에 쓸 때 상한을 따로 정한다.</p></div>
     <div class="flag"><span class="tag decide">결정 필요</span><p>Cloud Run의 뉴스 백엔드가 GKE 내부망의 추론 서버를 부르는 길. 외부에 공개하지 않으려면 Cloud Run에서 VPC로 나가는 설정과 GKE 내부 로드밸런서가 필요하다. 장주현 님 <span class="task">#2</span>에서 정한다.</p></div>
@@ -478,7 +478,7 @@ table.wbs tr:target td { background: var(--decide-soft); }
   <div class="flags">
     <div class="flag"><span class="tag risk">주의할 것</span><p>새 기사 콜드 스타트. 뉴스는 몇 시간 안에 가치가 떨어진다. 클릭 기반 방법(CF, ALS)은 새 기사를 다루지 못하므로 내용 기반 방법이 필요하다.</p></div>
     <div class="flag"><span class="tag risk">주의할 것</span><p>신규·익명 사용자 콜드 스타트. 클릭 기록이 없으면 인기순으로 대체한다.</p></div>
-    <div class="flag"><span class="tag unsure">문제·불확실</span><p>멘토님 요청: 사용자·기사 임베딩을 벡터 DB에 넣고, 요청 때 사용자로 상위 20개를 뽑는 리트리벌을 고민한다(토스 기술 블로그 참고). 임베딩 유사도 검색을 비교군에서 1차로 올릴지 실험으로 정한다.</p></div>
+    <div class="flag"><span class="tag unsure">문제·불확실</span><p>임베딩 유사도 후보는 태원 님이 PostgreSQL pgvector로 만든다(12/5 멘토링: 멘토님이 pgvector 권장, two-tower 대신 최근 읽은 기사 기준). 기존 방식과 비교할 평가 방법도 태원 님 12/13 도전 범위다.</p></div>
     <div class="flag"><span class="tag decide">결정 필요</span><p>방법별로 후보를 몇 개씩 가져와 합칠지 정해야 한다. 후보 수가 정해져 있어 이 비율이 결과를 크게 바꾼다.</p></div>
   </div>
 </section>
